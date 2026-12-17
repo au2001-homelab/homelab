@@ -307,11 +307,34 @@
     notify:
     - Restart journald
 
+  - name: Create uplink network drop-in directory
+    file:
+      path: /etc/systemd/network/10-netplan-{{ ansible_default_ipv4.interface }}.network.d
+      state: directory
+      mode: "755"
+
+  - name: Reject unroutable Longhorn storage subnets
+    copy:
+      dest: /etc/systemd/network/10-netplan-{{ ansible_default_ipv4.interface }}.network.d/lhstor-unreachable.conf
+      content: |
+        {% for subnet in lhstor_unreachable %}
+        [Route]
+        Destination={{ subnet }}
+        Type=unreachable
+        {% endfor %}
+      mode: "644"
+    notify:
+    - Reload systemd-networkd
+
   handlers:
   - name: Restart journald
     service:
       name: systemd-journald
       state: restarted
+
+  - name: Reload systemd-networkd
+    command: networkctl reload
+    changed_when: true
 
 - name: Configure self-hosted machines
   hosts: selfhosted
