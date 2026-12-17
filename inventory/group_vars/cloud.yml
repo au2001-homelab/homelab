@@ -2,6 +2,8 @@
 k3s_server_args_common: "
     {{ default_k3s_server_args }}
     --node-external-ip {{ ansible_default_ipv4.address }}
+    --kubelet-arg image-gc-high-threshold=50
+    --kubelet-arg image-gc-low-threshold=40
     --node-label svccontroller.k3s.cattle.io/enablelb=true
     --node-label svccontroller.k3s.cattle.io/lbpool=cloud
     --node-label k8s.arl.sh/type=cloud

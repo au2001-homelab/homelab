@@ -286,6 +286,33 @@
       filename: trixie-contrib
       repo: deb http://deb.debian.org/debian/ trixie contrib
 
+- name: Configure cloud machines
+  hosts: cloud
+  become: true
+  tasks:
+  - name: Create journald drop-in directory
+    file:
+      path: /etc/systemd/journald.conf.d
+      state: directory
+      mode: "755"
+
+  - name: Cap the systemd journal size
+    copy:
+      dest: /etc/systemd/journald.conf.d/size.conf
+      content: |
+        [Journal]
+        SystemMaxUse=500M
+        RuntimeMaxUse=500M
+      mode: "644"
+    notify:
+    - Restart journald
+
+  handlers:
+  - name: Restart journald
+    service:
+      name: systemd-journald
+      state: restarted
+
 - name: Configure self-hosted machines
   hosts: selfhosted
   become: true
