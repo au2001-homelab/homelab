@@ -1,0 +1,13 @@
+[Unit]
+Description=Reset TCP to unroutable Longhorn storage subnets
+Wants=network-pre.target
+Before=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/lhstor.nft
+ExecStop=/usr/sbin/nft delete table inet lhstor
+
+[Install]
+WantedBy=multi-user.target

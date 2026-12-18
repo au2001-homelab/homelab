@@ -1,0 +1,13 @@
+#!/usr/sbin/nft -f
+
+table inet lhstor
+delete table inet lhstor
+
+table inet lhstor {
+	chain prerouting {
+		type filter hook prerouting priority raw; policy accept;
+{% for subnet in lhstor_unreachable %}
+		ip daddr {{ subnet }} meta l4proto tcp reject with tcp reset
+{% endfor %}
+	}
+}

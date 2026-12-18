@@ -326,7 +326,51 @@
     notify:
     - Reload systemd-networkd
 
+  - name: Mask the stock nftables service
+    systemd:
+      name: nftables
+      masked: true
+
+  - name: Install nftables
+    apt:
+      name: nftables
+
+  - name: Create nftables drop-in directory
+    file:
+      path: /etc/nftables.d
+      state: directory
+      mode: "755"
+
+  - name: Install Longhorn storage reject ruleset
+    template:
+      src: ../templates/lhstor-reject.j2
+      dest: /etc/nftables.d/lhstor.nft
+      mode: "644"
+    notify:
+    - Reload lhstor reject
+
+  - name: Install Longhorn storage reject unit
+    template:
+      src: ../templates/lhstor-reject.service.j2
+      dest: /etc/systemd/system/lhstor-reject.service
+      mode: "644"
+    notify:
+    - Reload lhstor reject
+
+  - name: Enable Longhorn storage reject
+    systemd:
+      name: lhstor-reject
+      enabled: true
+      state: started
+      daemon_reload: true
+
   handlers:
+  - name: Reload lhstor reject
+    systemd:
+      name: lhstor-reject
+      state: restarted
+      daemon_reload: true
+
   - name: Restart journald
     service:
       name: systemd-journald
