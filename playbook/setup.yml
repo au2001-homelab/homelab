@@ -77,11 +77,19 @@
       name: nvme_tcp
       persistent: present
 
+  - name: Check whether nvme_core is built into the kernel
+    command: grep -q /nvme-core.ko$ /lib/modules/{{ ansible_facts.kernel }}/modules.builtin
+    register: nvme_core_builtin
+    changed_when: false
+    failed_when: nvme_core_builtin.rc > 1
+    check_mode: false
+
   - name: Enable NVMe multipathing
     modprobe:
       name: nvme_core
       params: multipath=Y
       persistent: present
+    when: nvme_core_builtin.rc != 0
     notify:
     - Update initramfs
 
